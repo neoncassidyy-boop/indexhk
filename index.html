@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CATALONE_1</title>
+    <style>
+        :root {
+            --primary-color: #8B5CF6;
+            --primary-dark: #7C3AED;
+            --secondary-color: #1F2937;
+            --bg-color: #111827;
+            --text-color: #F9FAFB;
+            --border-color: #4C1D95;
+            --message-user: #7C3AED;
+            --message-ai: #374151;
+            --hover-color: #A78BFA;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background-color: var(--secondary-color);
+            padding: 1rem;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--primary-color);
+            object-fit: cover;
+        }
+
+        .logo-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(to right, var(--primary-color), var(--hover-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .dev-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .dev-btn:hover {
+            background-color: var(--hover-color);
+            transform: translateY(-2px);
+        }
+
+        .chat-container {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 140px);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            background-color: rgba(30, 41, 59, 0.5);
+        }
+
+        .message {
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 10px;
+            max-width: 80%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .user-message {
+            background-color: var(--message-user);
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+
+        .ai-message {
+            background-color: var(--message-ai);
+            margin-right: auto;
+            border-bottom-left-radius: 2px;
+        }
+
+        .message-sender {
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+            font-size: 0.8rem;
+        }
+
+        .user-message .message-sender {
+            color: #E9D5FF;
+        }
+
+        .ai-message .message-sender {
+            color: #D1D5DB;
+        }
+
+        .message-content {
+            line-height: 1.5;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 0.75rem 1rem;
+            background-color: var(--message-ai);
+            border-radius: 10px;
+            margin-right: auto;
+            max-width: 80%;
+            border-bottom-left-radius: 2px;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #9CA3AF;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .message-input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .send-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            background-color: var(--hover-color);
+        }
+
+        .send-btn:disabled {
+            background-color: #6B7280;
+            cursor: not-allowed;
+        }
+
+        footer {
+            background-color: var(--secondary-color);
+            padding: 1rem;
+            text-align: center;
+            border-top: 2px solid var(--border-color);
+            margin-top: auto;
+        }
+
+        .footer-text {
+            color: #9CA3AF;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+
+        /* تصميم متجاوب */
+        @media (max-width: 768px) {
+            .chat-container {
+                padding: 0.5rem;
+                height: calc(100vh - 120px);
+            }
+
+            .message {
+                max-width: 90%;
+            }
+
+            .logo-text {
+                font-size: 1.2rem;
+            }
+
+            .dev-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 0.75rem;
+            }
+
+            .logo {
+                width: 40px;
+                height: 40px;
+            }
+
+            .logo-text {
+                font-size: 1rem;
+            }
+
+            .message {
+                padding: 0.5rem 0.75rem;
+            }
+
+            .message-input, .send-btn {
+                padding: 0.6rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo-container">
+            <img src="https://via.placeholder.com/50/8B5CF6/FFFFFF?text=IZ" alt="Logo" class="logo" id="logo">
+            <div class="logo-text">محادثة الذكاء الاصطناعي</div>
+        </div>
+        <a href="https://t.me/D3M_7ESABAT" class="dev-btn" target="_blank">قناة المطور</a>
+    </header>
+
+    <main class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                <div class="message-sender">المساعد الافتراضي</div>
+                <div class="message-content">مرحباً! أنا مساعدك الافتراضي. كيف يمكنني مساعدتك اليوم؟</div>
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <input type="text" class="message-input" id="messageInput" placeholder="اكتب رسالتك هنا..." autocomplete="off">
+            <button class="send-btn" id="sendBtn">إرسال</button>
+        </div>
+    </main>
+
+    <footer>
+        <p class="footer-text">جميع الحقوق محفوظة &copy; <span id="currentYear"></span></p>
+    </footer>
+
+    <script>
+        // عرض السنة الحالية في الفوتر
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // تحميل الصورة المطلوبة
+        document.getElementById('logo').src = 'izpbb.png';
+
+        // عناصر DOM
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+
+        // إرسال رسالة عند الضغط على زر الإرسال
+        sendBtn.addEventListener('click', sendMessage);
+
+        // إرسال رسالة عند الضغط على Enter
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // دالة إرسال الرسالة
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            
+            if (message === '') return;
+            
+            // إضافة رسالة المستخدم
+            addMessage(message, 'user');
+            
+            // مسح حقل الإدخال
+            messageInput.value = '';
+            
+            // إظهار مؤشر الكتابة
+            showTypingIndicator();
+            
+            // محاكاة استجابة الذكاء الاصطناعي
+            setTimeout(() => {
+                hideTypingIndicator();
+                // في التطبيق الحقيقي، هنا سيتم الاتصال بـ API الذكاء الاصطناعي
+                const aiResponse = generateAIResponse(message);
+                addMessage(aiResponse, 'ai');
+            }, 1500);
+        }
+
+        // دالة إضافة رسالة إلى الدردشة
+        function addMessage(content, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(sender === 'user' ? 'user-message' : 'ai-message');
+            
+            const senderDiv = document.createElement('div');
+            senderDiv.classList.add('message-sender');
+            senderDiv.textContent = sender === 'user' ? 'أنت' : 'المساعد الافتراضي';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.classList.add('message-content');
+            contentDiv.textContent = content;
+            
+            messageDiv.appendChild(senderDiv);
+            messageDiv.appendChild(contentDiv);
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // التمرير إلى الأسفل
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // إظهار مؤشر الكتابة
+        function showTypingIndicator() {
+            typingIndicator.style.display = 'block';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // إخفاء مؤشر الكتابة
+        function hideTypingIndicator() {
+            typingIndicator.style.display = 'none';
+        }
+
+        // دالة لمحاكاة استجابة الذكاء الاصطناعي
+        function generateAIResponse(userMessage) {
+            const responses = [
+                "هذا سؤال مثير للاهتمام! يمكنني مساعدتك في ذلك.",
+                "شكراً لسؤالك. إليك ما أعرفه عن هذا الموضوع...",
+                "أفهم استفسارك. دعني أوضح ذلك لك.",
+                "هذا موضوع مهم. إليك المعلومات التي تحتاجها:",
+                "بناءً على سؤالك، أعتقد أن هذه المعلومات ستكون مفيدة لك.",
+                "لقد سألت عن شيء رائع! دعني أشاركك ما لدي من معلومات.",
+                "أقدر فضولك! إليك ما يمكنني إخبارك به عن هذا الموضوع.",
+                "هذا سؤال جيد. اسمح لي أن أشرح ذلك بالتفصيل.",
+                "شكراً لتواصلك معي. إليك الإجابة على سؤالك:",
+                "أفهم ما تبحث عنه. دعني أساعدك في العثور على المعلومات."
+            ];
+            
+            // في التطبيق الحقيقي، سيتم استبدال هذا بالاتصال بـ API الذكاء الاصطناعي
+            // هذا مجرد رد عشوائي للعرض التوضيحي
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            return randomResponse + " " + userMessage;
+        }
+
+        // التأكد من أن الصورة موجودة، وإلا استخدام صورة افتراضية
+        document.getElementById('logo').addEventListener('error', function() {
+            this.src = 'https://via.placeholder.com/50/8B5CF6/FFFFFF?text=IZ';
+        });
+    </script>
+</body>
+</html>
